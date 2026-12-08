@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="riso">
+  <title>Mission Phylogénie — Jeu sur la classification des espèces</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Work+Sans:ital,wght@0,100..900;1,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Riso) */
+      --background: #f7f3ea;
+      --surface-container-low: #ffffff;
+      --surface-container: #efe8d8;
+      --surface-container-high: #fff8b3;
+
+      /* Ink */
+      --on-surface: #1d2a5a;
+      --on-surface-variant: #3d4775;
+
+      /* Rules */
+      --outline: #1d2a5a;
+      --outline-variant: #c3c6d9;
+
+      /* Accents */
+      --primary: #006aa8;
+      --on-primary: #ffffff;
+      --primary-container: #ffe800;
+      --on-primary-container: #1d2a5a;
+      --secondary: #ff52b4;
+      --tertiary: #d00074;
+      --error: #c0262d;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0078bf;
+      --data-2: #d00074;
+      --data-3: #1d2a5a;
+      --data-4: #d9531e;
+      --data-context: #b4b8cc;
+
+      /* Fonts */
+      --font-headline: 'Archivo', sans-serif;
+      --font-body: 'Work Sans', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+      --ink-border: 2px solid var(--outline);
+      --ink-border-thin: 1px solid var(--outline-variant);
+      --offset-pink: 5px 5px 0 var(--secondary);
+      --offset-blue: 5px 5px 0 var(--primary);
+      --offset-sm: 3px 3px 0 var(--primary);
+      --offset-sm-pink: 3px 3px 0 var(--secondary);
+      --halftone: radial-gradient(rgb(29 42 90 / 0.07) 1px, transparent 1.2px);
+      --halftone-size: 6px 6px;
+
+      /* Semantic tokens */
+      --positive: #0f7b46;
+      --on-positive: #ffffff;
+      --positive-container: #dcf4e6;
+      --error-container: #fde4e5;
+      --warning: #a14d00;
+      --warning-container: #fef0d5;
+      --focus: #006aa8;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--background);
+      background-image: var(--halftone);
+      background-size: var(--halftone-size);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .page-grid * {
+      min-width: 0;
+    }
+
+    /* Typography */
+    .misregister {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--primary);
+      text-shadow: var(--misregister);
+      margin: 0;
+    }
+
+    h2.section-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    h3.subhead {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      white-space: nowrap;
+    }
+
+    .stamp-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--ink-border);
+    }
+
+    .stamp-outline {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+    }
+
+    .kicker-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+
+    .highlight-flood {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 var(--space-xs);
+      font-weight: 600;
+    }
+
+    /* Ink blocks */
+    .ink-block {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+    }
+
+    .ink-block.blue-offset {
+      box-shadow: var(--offset-blue);
+    }
+
+    .ink-block.yellow-stock {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-blue);
+    }
+
+    .ink-block.recessed {
+      background: var(--surface-container);
+      box-shadow: var(--offset-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--secondary);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .btn-secondary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .btn-outline {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-container);
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .btn-blue {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--secondary);
+    }
+
+    .btn-danger-armed {
+      background: var(--error);
+      color: var(--on-error);
+      box-shadow: var(--offset-sm);
+    }
+
+    /* Header & HUD */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 2px solid var(--outline);
+    }
+
+    .masthead-copy {
+      max-width: 65ch;
+    }
+
+    .masthead-subtitle {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    .hud-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+
+    .hud-tile {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-sm);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .hud-tile.highlight {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .hud-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-weight: 700;
+    }
+
+    .hud-value {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: 1.75rem;
+      line-height: 1.05;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+
+    /* Mission navigation */
+    .mission-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-pill:hover {
+      background: var(--surface-container-high);
+      transform: translateY(-1px);
+    }
+
+    .nav-pill[aria-current="page"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .nav-pill.done::after {
+      content: "✓";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      background: var(--positive);
+      color: var(--on-positive);
+      font-size: 0.7rem;
+      margin-left: var(--space-xs);
+    }
+
+    /* Views */
+    .view-panel {
+      display: none;
+      animation: slideIn var(--dur-short) var(--ease-out);
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translate(6px, 6px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(0, 0);
+      }
+    }
+
+    /* Forms */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 240px;
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+
+    .text-input {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-size: 1rem;
+      font-weight: 600;
+      transition: box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .text-input:focus {
+      box-shadow: var(--offset-sm);
+    }
+
+    .inline-error {
+      margin-top: var(--space-xs);
+      color: var(--error);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    /* Adaptive grids */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Course memo collapsible */
+    details.memo-drawer {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-sm);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    details.memo-drawer summary {
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 36px;
+    }
+
+    .memo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--ink-border-thin);
+    }
+
+    .memo-item {
+      background: var(--surface-container);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    .memo-item strong {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* QCM (Ex 1) */
+    .progress-bar-track {
+      height: 12px;
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin: var(--space-sm) 0 var(--space-md) 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .qcm-options {
+      display: grid;
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--offset-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      transform: translate(1px, 1px);
+    }
+
+    .option-btn.selected {
+      background: var(--primary-container);
+    }
+
+    .option-btn.correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+
+    .option-btn.wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+
+    .feedback-banner {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+    }
+
+    .feedback-banner.positive {
+      background: var(--positive-container);
+      border-color: var(--positive);
+    }
+
+    .feedback-banner.negative {
+      background: var(--error-container);
+      border-color: var(--error);
+    }
+
+    /* Ex 2: Matching & Blanks */
+    .match-board {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .match-card {
+      min-height: 52px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+
+    .match-card:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .match-card.active-pick {
+      background: var(--primary-container);
+      box-shadow: var(--offset-sm);
+    }
+
+    .match-card.paired {
+      background: var(--surface-container);
+    }
+
+    .match-card.correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+    }
+
+    .match-card.wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+    }
+
+    .pair-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px 8px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      white-space: nowrap;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+    }
+
+    .chip-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--primary);
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .chip-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      transform: translateY(-1px);
+    }
+
+    .chip-btn.selected {
+      background: var(--primary-container);
+      box-shadow: 2px 2px 0 var(--secondary);
+    }
+
+    .chip-btn.used {
+      opacity: 0.42;
+      box-shadow: none;
+    }
+
+    .blanks-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .blank-sentence {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      line-height: 1.8;
+    }
+
+    .slot-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      min-width: 132px;
+      padding: 2px var(--space-sm);
+      margin: 0 var(--space-xs);
+      vertical-align: middle;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border: 2px dashed var(--outline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .slot-btn.filled {
+      border-style: solid;
+      background: var(--surface-container-low);
+    }
+
+    .slot-btn.correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      border-style: solid;
+    }
+
+    .slot-btn.wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+      border-style: solid;
+    }
+
+    /* Ex 3: Nested boxes (Classement emboîté) */
+    .nested-outer {
+      border: 3px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .nested-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: 2px solid var(--outline);
+    }
+
+    .nested-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .nested-group {
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .nested-subgroup {
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .nested-leaf-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .nested-leaf {
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .slot-block {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 2px dashed var(--primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .slot-block.filled {
+      border-style: solid;
+      border-color: var(--outline);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .slot-block.correct {
+      border-style: solid;
+      border-color: var(--positive);
+      background: var(--positive-container);
+      color: var(--on-surface);
+    }
+
+    .slot-block.wrong {
+      border-style: solid;
+      border-color: var(--error);
+      background: var(--error-container);
+      color: var(--on-surface);
+    }
+
+    /* Ex 4: Phylogenetic Tree (Arbre phylogénétique) */
+    .tree-scroll-wrap {
+      overflow-x: auto;
+      padding: var(--space-sm) 0;
+    }
+
+    .cladogram {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: var(--space-md);
+      min-width: 640px;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      align-items: center;
+    }
+
+    .tree-root {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .tree-branches {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      border-left: 3px solid var(--outline);
+      padding-left: var(--space-lg);
+    }
+
+    .tree-branch-row {
+      display: grid;
+      grid-template-columns: 175px 1fr;
+      gap: var(--space-md);
+      align-items: center;
+      position: relative;
+    }
+
+    .tree-subbranches {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-left: 3px solid var(--outline);
+      padding-left: var(--space-md);
+    }
+
+    .tree-sub-row {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .tree-leaves {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-left: 3px solid var(--outline);
+      padding-left: var(--space-md);
+    }
+
+    .tree-leaf-row {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .tree-animal-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .tree-fixed-node {
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Results Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.riso-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.riso-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 2px solid var(--outline);
+      color: var(--on-surface);
+    }
+
+    table.riso-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+
+    table.riso-table tbody tr.total-row {
+      background: var(--primary-container);
+      font-weight: 700;
+    }
+
+    table.riso-table tbody tr.total-row td {
+      border-top: 2px solid var(--outline);
+      border-bottom: 2px solid var(--outline);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      border: 1px solid var(--outline);
+    }
+
+    .status-badge.ok {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+
+    .status-badge.mid {
+      background: var(--warning-container);
+      border-color: var(--warning);
+      color: var(--on-surface);
+    }
+
+    .status-badge.todo {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    /* Bar chart (Overprint Riso style) */
+    .chart-card {
+      margin-top: var(--space-lg);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 70px;
+      gap: var(--space-md);
+      align-items: center;
+      margin-bottom: var(--space-sm);
+    }
+
+    .bar-track {
+      height: 22px;
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .bar-fill.alt {
+      background: var(--data-2);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--ink-border-thin);
+    }
+
+    .footer-note {
+      margin-top: var(--space-xl);
+      padding-top: var(--space-md);
+      border-top: 2px solid var(--outline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .split-grid,
+      .match-board {
+        grid-template-columns: 1fr;
+      }
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+      .ink-block {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- En-tête -->
+    <header class="masthead">
+      <div class="masthead-copy">
+        <span class="stamp">Sciences · Vivant &amp; Évolution</span>
+        <h1 class="misregister" style="margin-top: var(--space-sm);">Mission Phylogénie</h1>
+        <p class="masthead-subtitle">
+          Classe les espèces selon <span class="highlight-flood">ce qu’elles possèdent</span> (leurs caractères anatomiques communs) à travers 4 épreuves interactives et un bilan complet.
+        </p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+        <button type="button" class="btn btn-outline" id="btn-change-player" onclick="goToView('welcome')" style="display: none;">
+          <i data-lucide="user-round" aria-hidden="true" style="width:16px;height:16px;"></i>
+          Changer de joueur
+        </button>
+        <button type="button" class="btn btn-secondary" id="btn-view-results" onclick="goToView('results')" style="display: none;">
+          <i data-lucide="table-2" aria-hidden="true" style="width:16px;height:16px;"></i>
+          Tableau des résultats
+        </button>
+      </div>
+    </header>
+
+    <!-- Tableau de bord HUD (visible dès que la partie est lancée) -->
+    <section class="hud-strip" id="hud-strip" aria-label="Progression du joueur" style="display: none;">
+      <div class="hud-tile">
+        <span class="hud-label">Explorateur / Exploratrice</span>
+        <span class="hud-value" id="hud-player-name">—</span>
+        <span class="hud-note" id="hud-rank">Apprenti(e) naturaliste</span>
+      </div>
+      <div class="hud-tile highlight">
+        <span class="hud-label">Score total</span>
+        <span class="hud-value" id="hud-score">0 / 34</span>
+        <span class="hud-note" id="hud-note20">Note : 0,0 / 20</span>
+      </div>
+      <div class="hud-tile">
+        <span class="hud-label">Épreuves validées</span>
+        <span class="hud-value" id="hud-completed">0 / 4</span>
+        <span class="hud-note" id="hud-pct">0 % complété</span>
+      </div>
+    </section>
+
+    <!-- Navigation des épreuves -->
+    <nav class="mission-nav" id="mission-nav" aria-label="Navigation entre les épreuves" style="display: none;">
+      <button type="button" class="nav-pill" id="nav-ex1" onclick="goToView('ex1')">1. QCM</button>
+      <button type="button" class="nav-pill" id="nav-ex2" onclick="goToView('ex2')">2. Associations</button>
+      <button type="button" class="nav-pill" id="nav-ex3" onclick="goToView('ex3')">3. Groupes emboîtés</button>
+      <button type="button" class="nav-pill" id="nav-ex4" onclick="goToView('ex4')">4. Arbre &amp; Critères</button>
+      <button type="button" class="nav-pill" id="nav-results" onclick="goToView('results')">Bilan &amp; Tableau</button>
+    </nav>
+
+    <!-- Aide-mémoire pliable -->
+    <details class="memo-drawer" id="memo-drawer" style="display: none;">
+      <summary>
+        <i data-lucide="book-open" aria-hidden="true" style="width:18px;height:18px;"></i>
+        Aide-mémoire du cours : Les repères de la classification phylogénétique
+      </summary>
+      <div class="memo-grid">
+        <div class="memo-item">
+          <strong>Principe clé</strong>
+          On classe les animaux selon <strong>ce qu’ils possèdent</strong> (caractères anatomiques communs) pour savoir <em>qui est le plus proche de qui</em>, et non selon où ils vivent ou comment ils se déplacent.
+        </div>
+        <div class="memo-item">
+          <strong>Vertébrés (squelette interne + crâne)</strong>
+          Squelette de cartilage (<em>Chondrichtyen</em>) ou squelette d’os (<em>Ostéichthyen</em>) : nageoires à rayons (<em>Actinoptérygien</em>) ou 4 membres (<em>Tétrapode</em>).
+        </div>
+        <div class="memo-item">
+          <strong>Principaux Tétrapodes</strong>
+          <em>Mammifère</em> (poils + mamelles), <em>Oiseau</em> (gésier + plumes), <em>Crocodilien</em> (gésier + trou triangulaire sur la tempe), <em>Chélonien</em> (carapace dorsale et ventrale), <em>Squamate</em> (lézard).
+        </div>
+        <div class="memo-item">
+          <strong>Mollusques &amp; autres invertébrés</strong>
+          <em>Cnidaire</em> (tentacules urticants), <em>Échinoderme</em> (corps en 5 parties), <em>Annélide</em> (anneaux). Mollusques (corps mou + coquille) : <em>Bivalve</em> (2 parties), <em>Céphalopode</em> (tentacules sur la tête), <em>Gastéropode</em> (pied porteur).
+        </div>
+        <div class="memo-item">
+          <strong>Arthropodes (squelette externe + pattes articulées)</strong>
+          <em>Insecte</em> (6 pattes + 2 antennes), <em>Arachnide</em> (8 pattes + chélicères), <em>Myriapode</em> (1 ou 2 paires de pattes par segment + 2 antennes), <em>Crustacé</em> (nombreuses pattes).
+        </div>
+      </div>
+    </details>
+
+    <!-- VUE 0 : ACCUEIL & PRÉNOM -->
+    <section class="view-panel active" id="view-welcome" aria-labelledby="welcome-heading">
+      <div class="split-grid">
+        <div class="ink-block">
+          <span class="kicker-note">Étape de départ</span>
+          <h2 class="section-title" id="welcome-heading">Identifie-toi avant d’entrer au laboratoire</h2>
+          <p>
+            Saisis ton prénom pour enregistrer ta progression, débloquer les 4 épreuves sur la classification phylogénétique et obtenir ton bulletin récapitulatif personnalisé.
+          </p>
+
+          <form id="start-form" onsubmit="handleStartSubmit(event)" novalidate>
+            <div class="form-row">
+              <div class="field-group">
+                <label class="field-label" for="player-name-input">Prénom du joueur</label>
+                <input
+                  type="text"
+                  id="player-name-input"
+                  class="text-input"
+                  maxlength="32"
+                  autocomplete="given-name"
+                  placeholder="Ex. Camille"
+                >
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="play" aria-hidden="true" style="width:16px;height:16px;"></i>
+                Commencer la mission
+              </button>
+            </div>
+            <div class="inline-error" id="name-error" role="alert" aria-live="polite"></div>
+          </form>
+
+          <div id="resume-box" style="display: none; margin-top: var(--space-lg); padding-top: var(--space-md); border-top: var(--ink-border-thin);">
+            <p style="margin: 0 0 var(--space-sm) 0; font-weight: 600;">
+              Partie sauvegardée détectée pour <span class="highlight-flood" id="resume-name"></span>.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+              <button type="button" class="btn btn-blue" onclick="resumeSavedGame()">Reprendre ma partie</button>
+              <button type="button" class="btn btn-outline" onclick="goToView('results')">Voir mes résultats</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ink-block yellow-stock">
+          <span class="kicker-note">Programme des 4 épreuves</span>
+          <h3 class="subhead">34 points à conquérir</h3>
+          <ul style="margin: 0; padding-left: 1.25rem; display: grid; gap: var(--space-sm);">
+            <li><strong>Épreuve 1 — QCM « Détective du Vivant » (8 pts) :</strong> reconnais les familles grâce à leurs caractères anatomiques.</li>
+            <li><strong>Épreuve 2 — Associations &amp; Textes à trous (10 pts) :</strong> relie chaque attribut à sa famille et complète les définitions du cours.</li>
+            <li><strong>Épreuve 3 — Groupes emboîtés (8 pts) :</strong> reconstruis les boîtes imbriquées de la plus générale à la plus précise.</li>
+            <li><strong>Épreuve 4 — Arbre phylogénétique (8 pts) :</strong> place les caractères évolutifs aux nœuds de l’arbre et trouve le critère commun.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 1 : QCM -->
+    <section class="view-panel" id="view-ex1" aria-labelledby="ex1-heading">
+      <div class="ink-block">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <div>
+            <span class="kicker-note" id="ex1-counter">Question 1 sur 8</span>
+            <h2 class="section-title" id="ex1-heading">Épreuve 1 : QCM « Qui suis-je ? »</h2>
+          </div>
+          <span class="stamp stamp-yellow" id="ex1-score-badge">0 / 8 pts</span>
+        </div>
+
+        <div class="progress-bar-track" aria-hidden="true">
+          <div class="progress-bar-fill" id="ex1-progress-fill" style="width: 12.5%;"></div>
+        </div>
+
+        <div id="ex1-question-box">
+          <p id="ex1-prompt" style="font-size: 1.125rem; font-weight: 700; margin: 0 0 var(--space-md) 0;"></p>
+          <div class="qcm-options" id="ex1-options"></div>
+          <div id="ex1-feedback"></div>
+        </div>
+
+        <div class="action-bar">
+          <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" id="ex1-prev-btn" onclick="stepEx1(-1)">Question précédente</button>
+            <button type="button" class="btn btn-blue" id="ex1-next-btn" onclick="stepEx1(1)">Question suivante</button>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="goToView('ex2')">Passer à l’épreuve 2 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 2 : ASSOCIATIONS & PHRASES À COMPLÉTER -->
+    <section class="view-panel" id="view-ex2" aria-labelledby="ex2-heading">
+      <div style="display: grid; gap: var(--space-lg);">
+        <!-- Partie A -->
+        <div class="ink-block">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <span class="kicker-note">Partie A · 6 points</span>
+              <h2 class="section-title" id="ex2-heading">Associe chaque caractère anatomique à sa famille</h2>
+            </div>
+            <span class="stamp stamp-yellow" id="ex2a-score-badge">0 / 6 pts</span>
+          </div>
+          <p style="margin: var(--space-xs) 0 0 0; color: var(--on-surface-variant);">
+            Clique d’abord sur un <strong>caractère</strong> à gauche, puis sur la <strong>famille</strong> correspondante à droite pour les relier.
+          </p>
+
+          <div class="match-board" id="ex2a-board">
+            <div class="match-col" id="ex2a-traits"></div>
+            <div class="match-col" id="ex2a-families"></div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md);">
+            <button type="button" class="btn btn-primary" onclick="checkEx2Pairs()">Vérifier les associations</button>
+            <button type="button" class="btn btn-outline" onclick="resetEx2Pairs()">Effacer les paires</button>
+          </div>
+          <div id="ex2a-feedback"></div>
+        </div>
+
+        <!-- Partie B -->
+        <div class="ink-block blue-offset">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <span class="kicker-note">Partie B · 4 points</span>
+              <h3 class="subhead" style="margin-bottom: 0;">Complète les phrases scientifiques avec le bon mot</h3>
+            </div>
+            <span class="stamp stamp-yellow" id="ex2b-score-badge">0 / 4 pts</span>
+          </div>
+          <p style="margin: var(--space-xs) 0 0 0; color: var(--on-surface-variant);">
+            Sélectionne un mot dans la réserve puis clique sur la case vide à compléter (clique sur une case remplie pour la vider).
+          </p>
+
+          <div class="word-bank" id="ex2b-bank" role="group" aria-label="Banque de mots"></div>
+          <div class="blanks-list" id="ex2b-sentences"></div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md);">
+            <button type="button" class="btn btn-primary" onclick="checkEx2Blanks()">Vérifier les phrases</button>
+            <button type="button" class="btn btn-outline" onclick="resetEx2Blanks()">Réinitialiser les phrases</button>
+          </div>
+          <div id="ex2b-feedback"></div>
+
+          <div class="action-bar">
+            <button type="button" class="btn btn-outline" onclick="goToView('ex1')">← Retour à l’épreuve 1</button>
+            <button type="button" class="btn btn-secondary" onclick="goToView('ex3')">Passer à l’épreuve 3 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 3 : GROUPES EMBOÎTÉS -->
+    <section class="view-panel" id="view-ex3" aria-labelledby="ex3-heading">
+      <div class="ink-block">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <div>
+            <span class="kicker-note">Épreuve 3 · 8 points</span>
+            <h2 class="section-title" id="ex3-heading">Complète le classement emboîté</h2>
+          </div>
+          <span class="stamp stamp-yellow" id="ex3-score-badge">0 / 8 pts</span>
+        </div>
+        <p style="margin: var(--space-xs) 0 0 0; color: var(--on-surface-variant);">
+          Tous ces animaux ont des <strong>yeux et une bouche</strong>. Sélectionne une étiquette ci-dessous (caractère ou animal), puis clique sur la boîte correspondante.
+        </p>
+
+        <div class="word-bank" id="ex3-bank" role="group" aria-label="Étiquettes à placer dans les groupes emboîtés"></div>
+
+        <div class="nested-outer">
+          <div class="nested-header">
+            <span class="stamp">Caractère général : Yeux et bouche</span>
+            <span style="font-size: 0.875rem; color: var(--on-surface-variant); font-weight: 600;">2 grands embranchements</span>
+          </div>
+
+          <div class="nested-columns">
+            <!-- Branche Vertébrés -->
+            <div class="nested-group">
+              <div>
+                <span class="kicker-note">Boîte A — Caractère commun</span>
+                <button type="button" class="slot-block" id="ex3-slot-g1" onclick="clickEx3Slot('g1')">+ Placer un caractère</button>
+              </div>
+
+              <div class="nested-subgroup">
+                <div>
+                  <span class="kicker-note">Sous-boîte A1 — Caractère</span>
+                  <button type="button" class="slot-block" id="ex3-slot-g1a" onclick="clickEx3Slot('g1a')">+ Placer un caractère</button>
+                </div>
+                <div class="nested-leaf-row">
+                  <div class="nested-leaf">
+                    <strong style="font-size: 0.875rem;">Plumes</strong>
+                    <button type="button" class="slot-block" id="ex3-slot-a1" onclick="clickEx3Slot('a1')">+ Placer un animal</button>
+                  </div>
+                  <div class="nested-leaf">
+                    <strong style="font-size: 0.875rem;">Mamelles</strong>
+                    <button type="button" class="slot-block" id="ex3-slot-a2" onclick="clickEx3Slot('a2')">+ Placer un animal</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="nested-subgroup">
+                <div>
+                  <span class="kicker-note">Sous-boîte A2 — Caractère</span>
+                  <button type="button" class="slot-block" id="ex3-slot-g1b" onclick="clickEx3Slot('g1b')">+ Placer un caractère</button>
+                </div>
+                <div class="nested-leaf">
+                  <strong style="font-size: 0.875rem;">Espèce : Carpe (et)</strong>
+                  <button type="button" class="slot-block" id="ex3-slot-a3" onclick="clickEx3Slot('a3')">+ Placer un animal</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Branche Arthropodes -->
+            <div class="nested-group">
+              <div>
+                <span class="kicker-note">Boîte B — Caractère commun</span>
+                <button type="button" class="slot-block" id="ex3-slot-g2" onclick="clickEx3Slot('g2')">+ Placer un caractère</button>
+              </div>
+
+              <div class="nested-subgroup">
+                <strong style="font-size: 0.9375rem;">Sous-boîte B1 : 6 pattes (+ 2 antennes)</strong>
+                <div class="nested-leaf">
+                  <strong style="font-size: 0.875rem;">Scarabée (et)</strong>
+                  <button type="button" class="slot-block" id="ex3-slot-a4" onclick="clickEx3Slot('a4')">+ Placer un animal</button>
+                </div>
+              </div>
+
+              <div class="nested-subgroup">
+                <strong style="font-size: 0.9375rem;">Sous-boîte B2 : 8 pattes (+ chélicères)</strong>
+                <div class="nested-leaf">
+                  <strong style="font-size: 0.875rem;">Espèces : Araignée, Scorpion</strong>
+                  <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">Déjà classées</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md);">
+          <button type="button" class="btn btn-primary" onclick="checkEx3()">Vérifier les groupes emboîtés</button>
+          <button type="button" class="btn btn-outline" onclick="resetEx3()">Vider les cases</button>
+        </div>
+        <div id="ex3-feedback"></div>
+
+        <div class="action-bar">
+          <button type="button" class="btn btn-outline" onclick="goToView('ex2')">← Retour à l’épreuve 2</button>
+          <button type="button" class="btn btn-secondary" onclick="goToView('ex4')">Passer à l’épreuve 4 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 4 : ARBRE PHYLOGÉNÉTIQUE & CRITÈRES COMMUNS -->
+    <section class="view-panel" id="view-ex4" aria-labelledby="ex4-heading">
+      <div style="display: grid; gap: var(--space-lg);">
+        <div class="ink-block">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <span class="kicker-note">Partie A · 6 points</span>
+              <h2 class="section-title" id="ex4-heading">Complète l’arbre phylogénétique</h2>
+            </div>
+            <span class="stamp stamp-yellow" id="ex4a-score-badge">0 / 6 pts</span>
+          </div>
+          <p style="margin: var(--space-xs) 0 0 0; color: var(--on-surface-variant);">
+            Chaque nœud marque l’apparition d’un caractère hérité par toute la branche. Sélectionne un caractère puis clique sur un nœud vide de l’arbre.
+          </p>
+
+          <div class="word-bank" id="ex4-bank" role="group" aria-label="Caractères pour l’arbre phylogénétique"></div>
+
+          <div class="tree-scroll-wrap">
+            <div class="cladogram">
+              <div class="tree-root">Bouche<br>&amp; Yeux</div>
+              <div class="tree-branches">
+                <!-- Branche Vertébrés -->
+                <div class="tree-branch-row">
+                  <button type="button" class="slot-block" id="ex4-node-n1" onclick="clickEx4Node('n1')">+ Nœud 1</button>
+                  <div class="tree-subbranches">
+                    <div class="tree-sub-row">
+                      <button type="button" class="slot-block" id="ex4-node-n2" onclick="clickEx4Node('n2')">+ Nœud 2</button>
+                      <div class="tree-leaves">
+                        <div class="tree-leaf-row">
+                          <button type="button" class="slot-block" id="ex4-node-n3" onclick="clickEx4Node('n3')">+ Nœud 3</button>
+                          <span class="tree-animal-tag">Oiseau (Toucan, Poule)</span>
+                        </div>
+                        <div class="tree-leaf-row">
+                          <button type="button" class="slot-block" id="ex4-node-n4" onclick="clickEx4Node('n4')">+ Nœud 4</button>
+                          <span class="tree-animal-tag">Mammifère (Vache, Écureuil)</span>
+                        </div>
+                        <div class="tree-leaf-row">
+                          <button type="button" class="slot-block" id="ex4-node-n5" onclick="clickEx4Node('n5')">+ Nœud 5</button>
+                          <span class="tree-animal-tag">Chélonien (Tortue)</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="tree-sub-row">
+                      <button type="button" class="slot-block" id="ex4-node-n6" onclick="clickEx4Node('n6')">+ Nœud 6</button>
+                      <span class="tree-animal-tag">Actinoptérygien (Thon, Saumon)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Branche Arthropodes -->
+                <div class="tree-branch-row">
+                  <div class="tree-fixed-node">Squelette externe</div>
+                  <div class="tree-subbranches">
+                    <div class="tree-sub-row">
+                      <div class="tree-fixed-node">6 pattes</div>
+                      <span class="tree-animal-tag">Insecte (Fourmi, Sauterelle)</span>
+                    </div>
+                    <div class="tree-sub-row">
+                      <div class="tree-fixed-node">8 pattes</div>
+                      <span class="tree-animal-tag">Arachnide (Araignée, Scorpion)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md);">
+            <button type="button" class="btn btn-primary" onclick="checkEx4Tree()">Vérifier l’arbre</button>
+            <button type="button" class="btn btn-outline" onclick="resetEx4Tree()">Vider l’arbre</button>
+          </div>
+          <div id="ex4a-feedback"></div>
+        </div>
+
+        <!-- Partie B : Recherche du critère commun -->
+        <div class="ink-block yellow-stock">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <span class="kicker-note">Partie B · 2 points</span>
+              <h3 class="subhead" style="margin-bottom: 0;">Chasseur de critères communs</h3>
+            </div>
+            <span class="stamp stamp-yellow" id="ex4b-score-badge">0 / 2 pts</span>
+          </div>
+          <div id="ex4b-questions" style="display: grid; gap: var(--space-md); margin-top: var(--space-md);"></div>
+
+          <div class="action-bar">
+            <button type="button" class="btn btn-outline" onclick="goToView('ex3')">← Retour à l’épreuve 3</button>
+            <button type="button" class="btn btn-primary" onclick="finishAndShowResults()">Terminer et voir le tableau des résultats →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 5 : BILAN & TABLEAU RÉCAPITULATIF DES RÉSULTATS -->
+    <section class="view-panel" id="view-results" aria-labelledby="results-heading">
+      <div class="ink-block">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-md);">
+          <div>
+            <span class="kicker-note">Bulletin de mission</span>
+            <h2 class="section-title" id="results-heading">Tableau récapitulatif des résultats</h2>
+            <p id="results-summary-line" style="margin: var(--space-xs) 0 0 0; color: var(--on-surface-variant);"></p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" class="btn btn-secondary" onclick="saveCurrentAttemptToHistory()">
+              <i data-lucide="bookmark-check" aria-hidden="true" style="width:16px;height:16px;"></i>
+              Enregistrer dans l’historique
+            </button>
+            <button type="button" class="btn btn-outline" onclick="exportResultsCsv()">
+              <i data-lucide="download" aria-hidden="true" style="width:16px;height:16px;"></i>
+              Exporter CSV
+            </button>
+          </div>
+        </div>
+        <div id="history-toast" style="margin-top: var(--space-sm);" aria-live="polite"></div>
+
+        <!-- Tableau principal -->
+        <div class="table-wrap" style="margin-top: var(--space-md);">
+          <table class="riso-table">
+            <thead>
+              <tr>
+                <th>Épreuve</th>
+                <th>Notions du cours</th>
+                <th>Score</th>
+                <th>Réussite</th>
+                <th>Statut</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="results-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Graphique de performance (Riso overprint bars) -->
+        <div class="chart-card">
+          <h3 class="subhead">Profil de maîtrise par compétence</h3>
+          <div id="results-bars"></div>
+        </div>
+      </div>
+
+      <!-- Historique des joueurs / parties enregistrées -->
+      <div class="ink-block blue-offset" style="margin-top: var(--space-lg);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <div>
+            <span class="kicker-note">Journal de classe</span>
+            <h3 class="subhead" style="margin-bottom: 0;">Historique des parties enregistrées</h3>
+          </div>
+          <button type="button" class="btn btn-outline" id="btn-reset-all" onclick="resetAllGame(this)">
+            Nouvelle partie / Réinitialiser
+          </button>
+        </div>
+
+        <div class="table-wrap" style="margin-top: var(--space-md);">
+          <table class="riso-table">
+            <thead>
+              <tr>
+                <th>Prénom</th>
+                <th>Date</th>
+                <th>Score</th>
+                <th>Note / 20</th>
+                <th>Mention</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Source pédagogique : Cours et fiches d’exercices « Le classement phylogénétique » (Sciences).</span>
+      <span>Sauvegarde automatique via l’atelier interactif.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DONNÉES PÉDAGOGIQUES (100% issues des supports de cours fournis)
+       ========================================================================= */
+    const EX1_QUESTIONS = [
+      {
+        id: `q1`,
+        prompt: `Je suis une méduse et je possède des tentacules urticants. Je fais donc partie de la famille des…`,
+        options: [`Mollusques`, `Cnidaires`, `Crocodiliens`],
+        correct: 1,
+        explanation: `Les cnidaires (comme la méduse) possèdent des tentacules urticants.`
+      },
+      {
+        id: `q2`,
+        prompt: `Je possède des nageoires à rayons et un squelette d’os. Je suis de la famille des…`,
+        options: [`Actinoptérygiens`, `Chondrichtyens`, `Céphalopodes`],
+        correct: 0,
+        explanation: `Un vertébré à squelette d’os (ostéichthyen) ayant des nageoires à rayons est un actinoptérygien (ex. saumon, carpe, thon). Les chondrichtyens ont un squelette de cartilage.`
+      },
+      {
+        id: `q3`,
+        prompt: `J’ai un squelette d’os, 4 membres, un gésier et un trou triangulaire sur les os de la tempe. Je suis un…`,
+        options: [`Mammifère`, `Oiseau`, `Crocodilien`],
+        correct: 2,
+        explanation: `Les crocodiliens (comme l’alligator) possèdent un gésier ET un trou triangulaire sur les os de la tempe.`
+      },
+      {
+        id: `q4`,
+        prompt: `Je suis un lézard, je fais donc partie de la famille des…`,
+        options: [`Mammifères`, `Squamates`, `Chéloniens`],
+        correct: 1,
+        explanation: `Le lézard appartient à la famille des squamates (tandis que les tortues sont des chéloniens).`
+      },
+      {
+        id: `q5`,
+        prompt: `Je suis un tatou (avec des poils et des mamelles). Je suis donc de la famille des…`,
+        options: [`Mammifères`, `Chéloniens`, `Squamates`],
+        correct: 0,
+        explanation: `Les animaux qui possèdent des poils et des mamelles sont des mammifères.`
+      },
+      {
+        id: `q6`,
+        prompt: `Je suis une huître : mon corps mou est protégé par une coquille en 2 parties. Je suis un…`,
+        options: [`Gastéropode`, `Céphalopode`, `Bivalve`],
+        correct: 2,
+        explanation: `Les bivalves (comme l’huître) sont des mollusques dont la coquille est composée de 2 parties.`
+      },
+      {
+        id: `q7`,
+        prompt: `À propos du myriapode (mille-pattes) : possède-t-il deux antennes ?`,
+        options: [`Oui, un myriapode possède deux antennes`, `Non, il n’a jamais d’antennes`, `Non, il possède huit pattes et des chélicères`],
+        correct: 0,
+        explanation: `Un myriapode est un arthropode qui possède deux antennes et 1 ou 2 paires de pattes par segment du corps.`
+      },
+      {
+        id: `q8`,
+        prompt: `Quel est le principe fondamental du classement phylogénétique ?`,
+        options: [
+          `Classer les animaux selon l’endroit où ils vivent`,
+          `Classer les animaux selon leur façon de se déplacer`,
+          `Classer les animaux selon ce qu’ils possèdent (caractères communs)`
+        ],
+        correct: 2,
+        explanation: `En phylogénie, on étudie ce que les animaux ont (leurs caractères communs) pour savoir qui est le plus proche de qui.`
+      }
+    ];
+
+    const EX2_PAIRS = [
+      { id: `p1`, trait: `Poils et mamelles`, family: `Mammifère` },
+      { id: `p2`, trait: `Gésier et plumes`, family: `Oiseau` },
+      { id: `p3`, trait: `Carapace dorsale et ventrale`, family: `Chélonien` },
+      { id: `p4`, trait: `6 pattes et 2 antennes`, family: `Insecte` },
+      { id: `p5`, trait: `8 pattes et chélicères`, family: `Arachnide` },
+      { id: `p6`, trait: `Corps divisé en 5 parties`, family: `Échinoderme` }
+    ];
+
+    const EX2_FAMILIES_ORDER = [
+      `Échinoderme`,
+      `Mammifère`,
+      `Arachnide`,
+      `Oiseau`,
+      `Insecte`,
+      `Chélonien`
+    ];
+
+    const EX2_BLANKS_WORDS = [`coquille`, `cartilage`, `tentacules`, `gésier`];
+
+    const EX2_SENTENCES = [
+      {
+        before: `L’escargot se déplace sur le ventre (pied porteur) et possède une`,
+        after: `.`,
+        answer: `coquille`
+      },
+      {
+        before: `Je suis un poisson chondrichtyen, mon squelette est en`,
+        after: `.`,
+        answer: `cartilage`
+      },
+      {
+        before: `Je suis un mollusque céphalopode ; mes`,
+        after: `sont reliées à ma tête.`,
+        answer: `tentacules`
+      },
+      {
+        before: `Les oiseaux possèdent un`,
+        after: `et des plumes.`,
+        answer: `gésier`
+      }
+    ];
+
+    const EX3_CHIPS = [
+      { id: `Squelette interne`, label: `Squelette interne` },
+      { id: `Squelette externe`, label: `Squelette externe` },
+      { id: `4 membres`, label: `4 membres` },
+      { id: `Nageoires à rayons`, label: `Nageoires à rayons` },
+      { id: `Poule`, label: `Poule` },
+      { id: `Vache`, label: `Vache` },
+      { id: `Saumon`, label: `Saumon` },
+      { id: `Sauterelle`, label: `Sauterelle` }
+    ];
+
+    const EX3_ANSWERS = {
+      g1: `Squelette interne`,
+      g1a: `4 membres`,
+      a1: `Poule`,
+      a2: `Vache`,
+      g1b: `Nageoires à rayons`,
+      a3: `Saumon`,
+      g2: `Squelette externe`,
+      a4: `Sauterelle`
+    };
+
+    const EX4_CHIPS = [
+      `Squelette interne`,
+      `4 membres`,
+      `Plumes`,
+      `Mamelles`,
+      `Carapace dorsale & ventrale`,
+      `Rayons dans les nageoires`
+    ];
+
+    const EX4_ANSWERS = {
+      n1: `Squelette interne`,
+      n2: `4 membres`,
+      n3: `Plumes`,
+      n4: `Mamelles`,
+      n5: `Carapace dorsale & ventrale`,
+      n6: `Rayons dans les nageoires`
+    };
+
+    const EX4_CRITERIA = [
+      {
+        id: `c1`,
+        prompt: `Groupe observé : Thon, Écureuil, Toucan, Alligator, Zèbre. Quel caractère anatomique possèdent-ils TOUS ?`,
+        options: [
+          `Un squelette interne et un crâne (Vertébrés)`,
+          `Des poils et des mamelles`,
+          `Quatre membres`
+        ],
+        correct: 0,
+        explanation: `Le thon a des nageoires à rayons (pas 4 membres) et seuls l’écureuil et le zèbre ont des poils ; en revanche, les 5 ont un squelette interne !`
+      },
+      {
+        id: `c2`,
+        prompt: `Groupe observé : Écureuil, Vache, Tatou, Zèbre. Quel critère commun les réunit dans une même famille ?`,
+        options: [
+          `Ils vivent tous dans la forêt`,
+          `Ils possèdent tous des poils et des mamelles`,
+          `Ils possèdent tous un gésier`
+        ],
+        correct: 1,
+        explanation: `En phylogénie, on réunit les mammifères parce qu’ils possèdent tous des poils et des mamelles.`
+      }
+    ];
+
+    /* =========================================================================
+       ÉTAT DU JEU & PERSISTANCE
+       ========================================================================= */
+    function createInitialState() {
+      return {
+        playerName: ``,
+        started: false,
+        activeView: `welcome`,
+        ex1: { currentIndex: 0, answers: {} },
+        ex2: { pairs: {}, blanks: [null, null, null, null], checkedPairs: false, checkedBlanks: false },
+        ex3: { slots: {}, checked: false },
+        ex4: { treeSlots: {}, checkedTree: false, criteriaAnswers: {} },
+        history: []
+      };
+    }
+
+    let appState = createInitialState();
+    let selectedPairTraitId = null;
+    let selectedEx2bWord = null;
+    let selectedEx3Chip = null;
+    let selectedEx4Chip = null;
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Silently handle storage failure in preview
+        }
+      }
+    }
+
+    /* =========================================================================
+       CALCUL DES SCORES
+       ========================================================================= */
+    function computeScores() {
+      // Ex 1: 8 pts
+      let ex1Score = 0;
+      let ex1Done = 0;
+      EX1_QUESTIONS.forEach((q) => {
+        if (typeof appState.ex1.answers[q.id] === `number`) {
+          ex1Done++;
+          if (appState.ex1.answers[q.id] === q.correct) ex1Score++;
+        }
+      });
+
+      // Ex 2: 6 + 4 = 10 pts
+      let ex2aScore = 0;
+      if (appState.ex2.checkedPairs) {
+        EX2_PAIRS.forEach((p) => {
+          if (appState.ex2.pairs[p.id] === p.family) ex2aScore++;
+        });
+      }
+      let ex2bScore = 0;
+      if (appState.ex2.checkedBlanks) {
+        EX2_SENTENCES.forEach((s, idx) => {
+          if (appState.ex2.blanks[idx] === s.answer) ex2bScore++;
+        });
+      }
+      const ex2Score = ex2aScore + ex2bScore;
+      const ex2Done = (appState.ex2.checkedPairs ? 1 : 0) + (appState.ex2.checkedBlanks ? 1 : 0);
+
+      // Ex 3: 8 pts
+      let ex3Score = 0;
+      if (appState.ex3.checked) {
+        Object.keys(EX3_ANSWERS).forEach((k) => {
+          if (appState.ex3.slots[k] === EX3_ANSWERS[k]) ex3Score++;
+        });
+      }
+
+      // Ex 4: 6 + 2 = 8 pts
+      let ex4aScore = 0;
+      if (appState.ex4.checkedTree) {
+        Object.keys(EX4_ANSWERS).forEach((k) => {
+          if (appState.ex4.treeSlots[k] === EX4_ANSWERS[k]) ex4aScore++;
+        });
+      }
+      let ex4bScore = 0;
+      let ex4bDone = 0;
+      EX4_CRITERIA.forEach((c) => {
+        if (typeof appState.ex4.criteriaAnswers[c.id] === `number`) {
+          ex4bDone++;
+          if (appState.ex4.criteriaAnswers[c.id] === c.correct) ex4bScore++;
+        }
+      });
+      const ex4Score = ex4aScore + ex4bScore;
+
+      const total = ex1Score + ex2Score + ex3Score + ex4Score;
+      const maxTotal = 34;
+      const pct = Math.round((total / maxTotal) * 100);
+      const note20 = ((total / maxTotal) * 20).toFixed(1).replace(`.`, `,`);
+
+      const completedModules =
+        (ex1Done === EX1_QUESTIONS.length ? 1 : 0) +
+        (ex2Done === 2 ? 1 : 0) +
+        (appState.ex3.checked ? 1 : 0) +
+        (appState.ex4.checkedTree && ex4bDone === EX4_CRITERIA.length ? 1 : 0);
+
+      let rank = `Apprenti(e) naturaliste`;
+      if (pct >= 85) rank = `Maître du Vivant`;
+      else if (pct >= 65) rank = `Expert(e) en Phylogénie`;
+      else if (pct >= 40) rank = `Observateur / Observatrice`;
+
+      return {
+        ex1Score, ex1Done,
+        ex2aScore, ex2bScore, ex2Score, ex2Done,
+        ex3Score,
+        ex4aScore, ex4bScore, ex4Score, ex4bDone,
+        total, maxTotal, pct, note20, completedModules, rank
+      };
+    }
+
+    function updateHud() {
+      const s = computeScores();
+      const hudStrip = document.getElementById(`hud-strip`);
+      const nav = document.getElementById(`mission-nav`);
+      const memo = document.getElementById(`memo-drawer`);
+      const btnChange = document.getElementById(`btn-change-player`);
+      const btnResults = document.getElementById(`btn-view-results`);
+
+      const showGameChrome = appState.started && appState.playerName;
+      if (hudStrip) hudStrip.style.display = showGameChrome ? `grid` : `none`;
+      if (nav) nav.style.display = showGameChrome ? `flex` : `none`;
+      if (memo) memo.style.display = showGameChrome ? `block` : `none`;
+      if (btnChange) btnChange.style.display = showGameChrome ? `inline-flex` : `none`;
+      if (btnResults) btnResults.style.display = showGameChrome ? `inline-flex` : `none`;
+
+      const elName = document.getElementById(`hud-player-name`);
+      if (elName) elName.textContent = appState.playerName || `—`;
+      const elRank = document.getElementById(`hud-rank`);
+      if (elRank) elRank.textContent = s.rank;
+      const elScore = document.getElementById(`hud-score`);
+      if (elScore) elScore.textContent = `${s.total} / ${s.maxTotal}`;
+      const elNote = document.getElementById(`hud-note20`);
+      if (elNote) elNote.textContent = `Note : ${s.note20} / 20`;
+      const elComp = document.getElementById(`hud-completed`);
+      if (elComp) elComp.textContent = `${s.completedModules} / 4`;
+      const elPct = document.getElementById(`hud-pct`);
+      if (elPct) elPct.textContent = `${s.pct} % de réussite`;
+
+      const navMap = {
+        ex1: s.ex1Done === EX1_QUESTIONS.length,
+        ex2: s.ex2Done === 2,
+        ex3: appState.ex3.checked,
+        ex4: appState.ex4.checkedTree && s.ex4bDone === EX4_CRITERIA.length
+      };
+      [`ex1`, `ex2`, `ex3`, `ex4`, `results`].forEach((v) => {
+        const pill = document.getElementById(`nav-${v}`);
+        if (!pill) return;
+        if (appState.activeView === v) pill.setAttribute(`aria-current`, `page`);
+        else pill.removeAttribute(`aria-current`);
+        if (navMap[v]) pill.classList.add(`done`);
+        else pill.classList.remove(`done`);
+      });
+    }
+
+    /* =========================================================================
+       NAVIGATION & ACCUEIL
+       ========================================================================= */
+    function goToView(viewId) {
+      if (viewId !== `welcome` && (!appState.started || !appState.playerName)) {
+        viewId = `welcome`;
+      }
+      appState.activeView = viewId;
+      document.querySelectorAll(`.view-panel`).forEach((panel) => {
+        panel.classList.toggle(`active`, panel.id === `view-${viewId}`);
+      });
+
+      if (viewId === `welcome`) renderWelcome();
+      if (viewId === `ex1`) renderEx1();
+      if (viewId === `ex2`) renderEx2();
+      if (viewId === `ex3`) renderEx3();
+      if (viewId === `ex4`) renderEx4();
+      if (viewId === `results`) renderResults();
+
+      updateHud();
+      persistState();
+    }
+
+    function renderWelcome() {
+      const input = document.getElementById(`player-name-input`);
+      if (input && appState.playerName) {
+        input.value = appState.playerName;
+      }
+      const resumeBox = document.getElementById(`resume-box`);
+      const resumeName = document.getElementById(`resume-name`);
+      if (resumeBox && resumeName) {
+        if (appState.started && appState.playerName) {
+          resumeBox.style.display = `block`;
+          resumeName.textContent = appState.playerName;
+        } else {
+          resumeBox.style.display = `none`;
+        }
+      }
+    }
+
+    function handleStartSubmit(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById(`player-name-input`);
+      const errEl = document.getElementById(`name-error`);
+      if (!input || !errEl) return;
+
+      const raw = input.value.trim();
+      if (raw.length < 2) {
+        errEl.textContent = `Merci de saisir ton prénom (au moins 2 lettres) pour commencer la partie.`;
+        input.focus();
+        return;
+      }
+      errEl.textContent = ``;
+
+      // Si c'est un nouveau prénom différent d'une partie en cours, on réinitialise les réponses en gardant l'historique
+      if (appState.started && appState.playerName && appState.playerName.toLowerCase() !== raw.toLowerCase()) {
+        const savedHistory = Array.isArray(appState.history) ? appState.history : [];
+        appState = createInitialState();
+        appState.history = savedHistory;
+      }
+
+      appState.playerName = raw;
+      appState.started = true;
+      goToView(`ex1`);
+    }
+
+    function resumeSavedGame() {
+      if (appState.started && appState.playerName) {
+        goToView(`ex1`);
+      }
+    }
+
+    /* =========================================================================
+       ÉPREUVE 1 : QCM
+       ========================================================================= */
+    function renderEx1() {
+      const idx = Math.max(0, Math.min(EX1_QUESTIONS.length - 1, appState.ex1.currentIndex || 0));
+      appState.ex1.currentIndex = idx;
+      const q = EX1_QUESTIONS[idx];
+      const s = computeScores();
+
+      const counterEl = document.getElementById(`ex1-counter`);
+      if (counterEl) counterEl.textContent = `Question ${idx + 1} sur ${EX1_QUESTIONS.length}`;
+
+      const badgeEl = document.getElementById(`ex1-score-badge`);
+      if (badgeEl) badgeEl.textContent = `${s.ex1Score} / ${EX1_QUESTIONS.length} pts`;
+
+      const fillEl = document.getElementById(`ex1-progress-fill`);
+      if (fillEl) fillEl.style.width = `${((idx + 1) / EX1_QUESTIONS.length) * 100}%`;
+
+      const promptEl = document.getElementById(`ex1-prompt`);
+      if (promptEl) promptEl.textContent = q.prompt;
+
+      const optionsBox = document.getElementById(`ex1-options`);
+      const feedbackBox = document.getElementById(`ex1-feedback`);
+      if (!optionsBox || !feedbackBox) return;
+
+      const chosen = appState.ex1.answers[q.id];
+      const isAnswered = typeof chosen === `number`;
+      optionsBox.innerHTML = ``;
+
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `option-btn`;
+        if (isAnswered) {
+          btn.disabled = true;
+          if (optIdx === q.correct) btn.classList.add(`correct`);
+          else if (optIdx === chosen) btn.classList.add(`wrong`);
+        }
+        const labelSpan = document.createElement(`span`);
+        labelSpan.textContent = optText;
+        btn.appendChild(labelSpan);
+
+        if (isAnswered && optIdx === q.correct) {
+          const tag = document.createElement(`span`);
+          tag.className = `stamp`;
+          tag.textContent = `Bonne réponse`;
+          btn.appendChild(tag);
+        }
+
+        btn.onclick = function () {
+          answerEx1(q.id, optIdx);
+        };
+        optionsBox.appendChild(btn);
+      });
+
+      if (isAnswered) {
+        const ok = chosen === q.correct;
+        feedbackBox.innerHTML = `<div class="feedback-banner ${ok ? `positive` : `negative`}">
+          <strong>${ok ? `Bravo !` : `Pas tout à fait.`}</strong> ${q.explanation}
+        </div>`;
+      } else {
+        feedbackBox.innerHTML = ``;
+      }
+
+      const prevBtn = document.getElementById(`ex1-prev-btn`);
+      const nextBtn = document.getElementById(`ex1-next-btn`);
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === EX1_QUESTIONS.length - 1;
+    }
+
+    function answerEx1(qId, optIdx) {
+      if (typeof appState.ex1.answers[qId] === `number`) return;
+      appState.ex1.answers[qId] = optIdx;
+      renderEx1();
+      updateHud();
+      persistState();
+    }
+
+    function stepEx1(delta) {
+      const nextIdx = (appState.ex1.currentIndex || 0) + delta;
+      if (nextIdx >= 0 && nextIdx < EX1_QUESTIONS.length) {
+        appState.ex1.currentIndex = nextIdx;
+        renderEx1();
+        persistState();
+      }
+    }
+
+    /* =========================================================================
+       ÉPREUVE 2 : ASSOCIATIONS & PHRASES À COMPLÉTER
+       ========================================================================= */
+    function renderEx2() {
+      renderEx2Pairs();
+      renderEx2Blanks();
+    }
+
+    function renderEx2Pairs() {
+      const traitsCol = document.getElementById(`ex2a-traits`);
+      const famCol = document.getElementById(`ex2a-families`);
+      const badge = document.getElementById(`ex2a-score-badge`);
+      const feedback = document.getElementById(`ex2a-feedback`);
+      if (!traitsCol || !famCol || !badge || !feedback) return;
+
+      const s = computeScores();
+      badge.textContent = `${s.ex2aScore} / ${EX2_PAIRS.length} pts`;
+
+      traitsCol.innerHTML = ``;
+      EX2_PAIRS.forEach((p, idx) => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `match-card`;
+        const pairedFam = appState.ex2.pairs[p.id];
+        if (selectedPairTraitId === p.id) btn.classList.add(`active-pick`);
+        else if (pairedFam) btn.classList.add(`paired`);
+
+        if (appState.ex2.checkedPairs) {
+          btn.disabled = true;
+          btn.classList.add(pairedFam === p.family ? `correct` : `wrong`);
+        }
+
+        const txt = document.createElement(`span`);
+        txt.textContent = `${idx + 1}. ${p.trait}`;
+        btn.appendChild(txt);
+
+        if (pairedFam) {
+          const tag = document.createElement(`span`);
+          tag.className = `pair-tag`;
+          tag.textContent = pairedFam;
+          btn.appendChild(tag);
+        }
+
+        btn.onclick = function () {
+          if (appState.ex2.checkedPairs) return;
+          selectedPairTraitId = (selectedPairTraitId === p.id) ? null : p.id;
+          renderEx2Pairs();
+        };
+        traitsCol.appendChild(btn);
+      });
+
+      famCol.innerHTML = ``;
+      EX2_FAMILIES_ORDER.forEach((famName) => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `match-card`;
+        if (appState.ex2.checkedPairs) btn.disabled = true;
+
+        const linkedTrait = EX2_PAIRS.find((p) => appState.ex2.pairs[p.id] === famName);
+        if (linkedTrait) {
+          btn.classList.add(`paired`);
+          if (appState.ex2.checkedPairs) {
+            btn.classList.add(linkedTrait.family === famName ? `correct` : `wrong`);
+          }
+        }
+
+        const txt = document.createElement(`span`);
+        txt.textContent = famName;
+        btn.appendChild(txt);
+
+        if (linkedTrait) {
+          const tag = document.createElement(`span`);
+          tag.className = `pair-tag`;
+          tag.textContent = `Lié au n°${EX2_PAIRS.indexOf(linkedTrait) + 1}`;
+          btn.appendChild(tag);
+        }
+
+        btn.onclick = function () {
+          if (appState.ex2.checkedPairs || !selectedPairTraitId) return;
+          // Retirer cette famille d'un éventuel autre caractère
+          Object.keys(appState.ex2.pairs).forEach((k) => {
+            if (appState.ex2.pairs[k] === famName) delete appState.ex2.pairs[k];
+          });
+          appState.ex2.pairs[selectedPairTraitId] = famName;
+          selectedPairTraitId = null;
+          renderEx2Pairs();
+          persistState();
+        };
+        famCol.appendChild(btn);
+      });
+
+      if (appState.ex2.checkedPairs) {
+        feedback.innerHTML = `<div class="feedback-banner ${s.ex2aScore === 6 ? `positive` : `negative`}">
+          <strong>${s.ex2aScore} / 6 associations correctes.</strong> ${
+            s.ex2aScore === 6
+              ? `Parfait ! Tu maîtrises chaque famille et son caractère anatomique.`
+              : `Vérifie les paires en rouge : Échinoderme = 5 parties, Arachnide = 8 pattes, Insecte = 6 pattes, Chélonien = carapace.`
+          }
+        </div>`;
+      } else {
+        feedback.innerHTML = ``;
+      }
+    }
+
+    function checkEx2Pairs() {
+      const count = Object.keys(appState.ex2.pairs).length;
+      const feedback = document.getElementById(`ex2a-feedback`);
+      if (count < EX2_PAIRS.length) {
+        if (feedback) {
+          feedback.innerHTML = `<div class="feedback-banner negative">Associe les 6 caractères avant de vérifier (${count}/6 associés).</div>`;
+        }
+        return;
+      }
+      appState.ex2.checkedPairs = true;
+      selectedPairTraitId = null;
+      renderEx2Pairs();
+      updateHud();
+      persistState();
+    }
+
+    function resetEx2Pairs() {
+      appState.ex2.pairs = {};
+      appState.ex2.checkedPairs = false;
+      selectedPairTraitId = null;
+      renderEx2Pairs();
+      updateHud();
+      persistState();
+    }
+
+    function renderEx2Blanks() {
+      const bank = document.getElementById(`ex2b-bank`);
+      const list = document.getElementById(`ex2b-sentences`);
+      const badge = document.getElementById(`ex2b-score-badge`);
+      const feedback = document.getElementById(`ex2b-feedback`);
+      if (!bank || !list || !badge || !feedback) return;
+
+      const s = computeScores();
+      badge.textContent = `${s.ex2bScore} / ${EX2_SENTENCES.length} pts`;
+
+      const usedWords = appState.ex2.blanks.filter(Boolean);
+      bank.innerHTML = ``;
+      EX2_BLANKS_WORDS.forEach((word) => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `chip-btn`;
+        const isUsed = usedWords.includes(word);
+        if (isUsed) btn.classList.add(`used`);
+        if (selectedEx2bWord === word) btn.classList.add(`selected`);
+        btn.disabled = appState.ex2.checkedBlanks || isUsed;
+        btn.textContent = word;
+        btn.onclick = function () {
+          selectedEx2bWord = (selectedEx2bWord === word) ? null : word;
+          renderEx2Blanks();
+        };
+        bank.appendChild(btn);
+      });
+
+      list.innerHTML = ``;
+      EX2_SENTENCES.forEach((item, idx) => {
+        const row = document.createElement(`div`);
+        row.className = `blank-sentence`;
+        const val = appState.ex2.blanks[idx];
+
+        const beforeSpan = document.createElement(`span`);
+        beforeSpan.textContent = `${idx + 1}. ${item.before} `;
+        row.appendChild(beforeSpan);
+
+        const slot = document.createElement(`button`);
+        slot.type = `button`;
+        slot.className = `slot-btn`;
+        if (val) slot.classList.add(`filled`);
+        if (appState.ex2.checkedBlanks) {
+          slot.disabled = true;
+          slot.classList.add(val === item.answer ? `correct` : `wrong`);
+        }
+        slot.textContent = val || `cliquer ici`;
+        slot.onclick = function () {
+          if (appState.ex2.checkedBlanks) return;
+          if (selectedEx2bWord) {
+            appState.ex2.blanks[idx] = selectedEx2bWord;
+            selectedEx2bWord = null;
+          } else if (appState.ex2.blanks[idx]) {
+            appState.ex2.blanks[idx] = null;
+          }
+          renderEx2Blanks();
+          persistState();
+        };
+        row.appendChild(slot);
+
+        const afterSpan = document.createElement(`span`);
+        afterSpan.textContent = ` ${item.after}`;
+        row.appendChild(afterSpan);
+
+        if (appState.ex2.checkedBlanks && val !== item.answer) {
+          const corr = document.createElement(`span`);
+          corr.className = `kicker-note`;
+          corr.style.marginLeft = `var(--space-sm)`;
+          corr.textContent = `Réponse : ${item.answer}`;
+          row.appendChild(corr);
+        }
+
+        list.appendChild(row);
+      });
+
+      if (appState.ex2.checkedBlanks) {
+        feedback.innerHTML = `<div class="feedback-banner ${s.ex2bScore === 4 ? `positive` : `negative`}">
+          <strong>${s.ex2bScore} / 4 phrases correctes.</strong>
+        </div>`;
+      } else {
+        feedback.innerHTML = ``;
+      }
+    }
+
+    function checkEx2Blanks() {
+      const filled = appState.ex2.blanks.filter(Boolean).length;
+      const feedback = document.getElementById(`ex2b-feedback`);
+      if (filled < EX2_SENTENCES.length) {
+        if (feedback) {
+          feedback.innerHTML = `<div class="feedback-banner negative">Complète les 4 phrases avant de vérifier (${filled}/4 remplies).</div>`;
+        }
+        return;
+      }
+      appState.ex2.checkedBlanks = true;
+      selectedEx2bWord = null;
+      renderEx2Blanks();
+      updateHud();
+      persistState();
+    }
+
+    function resetEx2Blanks() {
+      appState.ex2.blanks = [null, null, null, null];
+      appState.ex2.checkedBlanks = false;
+      selectedEx2bWord = null;
+      renderEx2Blanks();
+      updateHud();
+      persistState();
+    }
+
+    /* =========================================================================
+       ÉPREUVE 3 : GROUPES EMBOÎTÉS
+       ========================================================================= */
+    function renderEx3() {
+      const bank = document.getElementById(`ex3-bank`);
+      const badge = document.getElementById(`ex3-score-badge`);
+      const feedback = document.getElementById(`ex3-feedback`);
+      if (!bank || !badge || !feedback) return;
+
+      const s = computeScores();
+      badge.textContent = `${s.ex3Score} / 8 pts`;
+
+      const usedVals = Object.values(appState.ex3.slots).filter(Boolean);
+      bank.innerHTML = ``;
+      EX3_CHIPS.forEach((chip) => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `chip-btn`;
+        const isUsed = usedVals.includes(chip.id);
+        if (isUsed) btn.classList.add(`used`);
+        if (selectedEx3Chip === chip.id) btn.classList.add(`selected`);
+        btn.disabled = appState.ex3.checked || isUsed;
+        btn.textContent = chip.label;
+        btn.onclick = function () {
+          selectedEx3Chip = (selectedEx3Chip === chip.id) ? null : chip.id;
+          renderEx3();
+        };
+        bank.appendChild(btn);
+      });
+
+      Object.keys(EX3_ANSWERS).forEach((slotKey) => {
+        const el = document.getElementById(`ex3-slot-${slotKey}`);
+        if (!el) return;
+        const val = appState.ex3.slots[slotKey];
+        el.classList.remove(`filled`, `correct`, `wrong`);
+        el.disabled = appState.ex3.checked;
+
+        if (val) {
+          el.classList.add(`filled`);
+          el.textContent = val;
+        } else {
+          const isAnimal = slotKey.startsWith(`a`);
+          el.textContent = isAnimal ? `+ Placer un animal` : `+ Placer un caractère`;
+        }
+
+        if (appState.ex3.checked) {
+          const ok = val === EX3_ANSWERS[slotKey];
+          el.classList.add(ok ? `correct` : `wrong`);
+          if (!ok) {
+            el.textContent = `${val || `Vide`} → ${EX3_ANSWERS[slotKey]}`;
+          }
+        }
+      });
+
+      if (appState.ex3.checked) {
+        feedback.innerHTML = `<div class="feedback-banner ${s.ex3Score === 8 ? `positive` : `negative`}">
+          <strong>${s.ex3Score} / 8 emplacements corrects.</strong> ${
+            s.ex3Score === 8
+              ? `Excellent travail ! Ton classement emboîté sépare parfaitement les vertébrés et les arthropodes.`
+              : `Les réponses attendues sont indiquées dans les cases en rouge.`
+          }
+        </div>`;
+      } else {
+        feedback.innerHTML = ``;
+      }
+    }
+
+    function clickEx3Slot(slotKey) {
+      if (appState.ex3.checked) return;
+      if (selectedEx3Chip) {
+        appState.ex3.slots[slotKey] = selectedEx3Chip;
+        selectedEx3Chip = null;
+      } else if (appState.ex3.slots[slotKey]) {
+        delete appState.ex3.slots[slotKey];
+      }
+      renderEx3();
+      persistState();
+    }
+
+    function checkEx3() {
+      const filled = Object.keys(EX3_ANSWERS).filter((k) => Boolean(appState.ex3.slots[k])).length;
+      const feedback = document.getElementById(`ex3-feedback`);
+      if (filled < 8) {
+        if (feedback) {
+          feedback.innerHTML = `<div class="feedback-banner negative">Remplis les 8 cases du schéma emboîté avant de vérifier (${filled}/8 remplies).</div>`;
+        }
+        return;
+      }
+      appState.ex3.checked = true;
+      selectedEx3Chip = null;
+      renderEx3();
+      updateHud();
+      persistState();
+    }
+
+    function resetEx3() {
+      appState.ex3.slots = {};
+      appState.ex3.checked = false;
+      selectedEx3Chip = null;
+      renderEx3();
+      updateHud();
+      persistState();
+    }
+
+    /* =========================================================================
+       ÉPREUVE 4 : ARBRE PHYLOGÉNÉTIQUE & CRITÈRES COMMUNS
+       ========================================================================= */
+    function renderEx4() {
+      renderEx4Tree();
+      renderEx4Criteria();
+    }
+
+    function renderEx4Tree() {
+      const bank = document.getElementById(`ex4-bank`);
+      const badge = document.getElementById(`ex4a-score-badge`);
+      const feedback = document.getElementById(`ex4a-feedback`);
+      if (!bank || !badge || !feedback) return;
+
+      const s = computeScores();
+      badge.textContent = `${s.ex4aScore} / 6 pts`;
+
+      const usedVals = Object.values(appState.ex4.treeSlots).filter(Boolean);
+      bank.innerHTML = ``;
+      EX4_CHIPS.forEach((chip) => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `chip-btn`;
+        const isUsed = usedVals.includes(chip);
+        if (isUsed) btn.classList.add(`used`);
+        if (selectedEx4Chip === chip) btn.classList.add(`selected`);
+        btn.disabled = appState.ex4.checkedTree || isUsed;
+        btn.textContent = chip;
+        btn.onclick = function () {
+          selectedEx4Chip = (selectedEx4Chip === chip) ? null : chip;
+          renderEx4Tree();
+        };
+        bank.appendChild(btn);
+      });
+
+      Object.keys(EX4_ANSWERS).forEach((nodeKey, idx) => {
+        const el = document.getElementById(`ex4-node-${nodeKey}`);
+        if (!el) return;
+        const val = appState.ex4.treeSlots[nodeKey];
+        el.classList.remove(`filled`, `correct`, `wrong`);
+        el.disabled = appState.ex4.checkedTree;
+
+        if (val) {
+          el.classList.add(`filled`);
+          el.textContent = val;
+        } else {
+          el.textContent = `+ Nœud ${idx + 1}`;
+        }
+
+        if (appState.ex4.checkedTree) {
+          const ok = val === EX4_ANSWERS[nodeKey];
+          el.classList.add(ok ? `correct` : `wrong`);
+          if (!ok) {
+            el.textContent = `${val || `Vide`} → ${EX4_ANSWERS[nodeKey]}`;
+          }
+        }
+      });
+
+      if (appState.ex4.checkedTree) {
+        feedback.innerHTML = `<div class="feedback-banner ${s.ex4aScore === 6 ? `positive` : `negative`}">
+          <strong>${s.ex4aScore} / 6 nœuds corrects.</strong>
+        </div>`;
+      } else {
+        feedback.innerHTML = ``;
+      }
+    }
+
+    function clickEx4Node(nodeKey) {
+      if (appState.ex4.checkedTree) return;
+      if (selectedEx4Chip) {
+        appState.ex4.treeSlots[nodeKey] = selectedEx4Chip;
+        selectedEx4Chip = null;
+      } else if (appState.ex4.treeSlots[nodeKey]) {
+        delete appState.ex4.treeSlots[nodeKey];
+      }
+      renderEx4Tree();
+      persistState();
+    }
+
+    function checkEx4Tree() {
+      const filled = Object.keys(EX4_ANSWERS).filter((k) => Boolean(appState.ex4.treeSlots[k])).length;
+      const feedback = document.getElementById(`ex4a-feedback`);
+      if (filled < 6) {
+        if (feedback) {
+          feedback.innerHTML = `<div class="feedback-banner negative">Complète les 6 nœuds de l’arbre avant de vérifier (${filled}/6 remplis).</div>`;
+        }
+        return;
+      }
+      appState.ex4.checkedTree = true;
+      selectedEx4Chip = null;
+      renderEx4Tree();
+      updateHud();
+      persistState();
+    }
+
+    function resetEx4Tree() {
+      appState.ex4.treeSlots = {};
+      appState.ex4.checkedTree = false;
+      selectedEx4Chip = null;
+      renderEx4Tree();
+      updateHud();
+      persistState();
+    }
+
+    function renderEx4Criteria() {
+      const container = document.getElementById(`ex4b-questions`);
+      const badge = document.getElementById(`ex4b-score-badge`);
+      if (!container || !badge) return;
+
+      const s = computeScores();
+      badge.textContent = `${s.ex4bScore} / ${EX4_CRITERIA.length} pts`;
+
+      container.innerHTML = ``;
+      EX4_CRITERIA.forEach((item, qIdx) => {
+        const block = document.createElement(`div`);
+        block.style.background = `var(--surface-container-low)`;
+        block.style.border = `var(--ink-border)`;
+        block.style.borderRadius = `var(--rounded)`;
+        block.style.padding = `var(--space-md)`;
+
+        const p = document.createElement(`p`);
+        p.style.fontWeight = `700`;
+        p.style.margin = `0 0 var(--space-sm) 0`;
+        p.textContent = `${qIdx + 1}. ${item.prompt}`;
+        block.appendChild(p);
+
+        const chosen = appState.ex4.criteriaAnswers[item.id];
+        const isAnswered = typeof chosen === `number`;
+
+        const optsWrap = document.createElement(`div`);
+        optsWrap.className = `qcm-options`;
+        optsWrap.style.margin = `0`;
+
+        item.options.forEach((optText, optIdx) => {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `option-btn`;
+          if (isAnswered) {
+            btn.disabled = true;
+            if (optIdx === item.correct) btn.classList.add(`correct`);
+            else if (optIdx === chosen) btn.classList.add(`wrong`);
+          }
+          btn.textContent = optText;
+          btn.onclick = function () {
+            if (typeof appState.ex4.criteriaAnswers[item.id] === `number`) return;
+            appState.ex4.criteriaAnswers[item.id] = optIdx;
+            renderEx4Criteria();
+            updateHud();
+            persistState();
+          };
+          optsWrap.appendChild(btn);
+        });
+        block.appendChild(optsWrap);
+
+        if (isAnswered) {
+          const ok = chosen === item.correct;
+          const fb = document.createElement(`div`);
+          fb.className = `feedback-banner ${ok ? `positive` : `negative`}`;
+          fb.innerHTML = `<strong>${ok ? `Exact !` : `Attention :`}</strong> ${item.explanation}`;
+          block.appendChild(fb);
+        }
+
+        container.appendChild(block);
+      });
+    }
+
+    function finishAndShowResults() {
+      goToView(`results`);
+    }
+
+    /* =========================================================================
+       TABLEAU RÉCAPITULATIF & HISTORIQUE
+       ========================================================================= */
+    function renderResults() {
+      const s = computeScores();
+      const summaryLine = document.getElementById(`results-summary-line`);
+      if (summaryLine) {
+        summaryLine.innerHTML = `Joueur : <strong>${escapeHtml(appState.playerName)}</strong> · Score global : <strong>${s.total} / ${s.maxTotal}</strong> (${s.pct} %, soit <strong>${s.note20} / 20</strong>) · Rang : <span class="highlight-flood">${s.rank}</span>`;
+      }
+
+      const rows = [
+        {
+          title: `1. QCM « Détective du Vivant »`,
+          notion: `Familles & caractères clés`,
+          score: s.ex1Score,
+          max: 8,
+          done: s.ex1Done === EX1_QUESTIONS.length,
+          started: s.ex1Done > 0,
+          view: `ex1`
+        },
+        {
+          title: `2. Associations & Textes à trous`,
+          notion: `Attributs anatomiques & vocabulaire`,
+          score: s.ex2Score,
+          max: 10,
+          done: s.ex2Done === 2,
+          started: s.ex2Done > 0,
+          view: `ex2`
+        },
+        {
+          title: `3. Groupes emboîtés`,
+          notion: `Vertébrés vs Arthropodes emboîtés`,
+          score: s.ex3Score,
+          max: 8,
+          done: appState.ex3.checked,
+          started: Object.keys(appState.ex3.slots).length > 0,
+          view: `ex3`
+        },
+        {
+          title: `4. Arbre & Critères communs`,
+          notion: `Cladogramme & logique phylogénétique`,
+          score: s.ex4Score,
+          max: 8,
+          done: appState.ex4.checkedTree && s.ex4bDone === EX4_CRITERIA.length,
+          started: appState.ex4.checkedTree || s.ex4bDone > 0,
+          view: `ex4`
+        }
+      ];
+
+      const tbody = document.getElementById(`results-table-body`);
+      if (tbody) {
+        tbody.innerHTML = ``;
+        rows.forEach((r) => {
+          const pct = Math.round((r.score / r.max) * 100);
+          let statusLabel = `À faire`;
+          let statusCls = `todo`;
+          if (r.done) {
+            statusLabel = pct >= 70 ? `Maîtrisé` : `À consolider`;
+            statusCls = pct >= 70 ? `ok` : `mid`;
+          } else if (r.started) {
+            statusLabel = `En cours`;
+            statusCls = `mid`;
+          }
+
+          const tr = document.createElement(`tr`);
+          tr.innerHTML = `
+            <td><strong>${r.title}</strong></td>
+            <td>${r.notion}</td>
+            <td><strong>${r.score} / ${r.max}</strong></td>
+            <td>${pct} %</td>
+            <td><span class="status-badge ${statusCls}">${statusLabel}</span></td>
+            <td><button type="button" class="btn btn-outline" style="min-height:36px;padding:4px 10px;" onclick="goToView('${r.view}')">${r.done ? `Revoir` : `Compléter`}</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        const totalTr = document.createElement(`tr`);
+        totalTr.className = `total-row`;
+        totalTr.innerHTML = `
+          <td>TOTAL GÉNÉRAL</td>
+          <td>${s.rank}</td>
+          <td>${s.total} / ${s.maxTotal}</td>
+          <td>${s.pct} % (${s.note20}/20)</td>
+          <td><span class="status-badge ${s.pct >= 70 ? `ok` : `mid`}">${s.completedModules} / 4 validées</span></td>
+          <td>—</td>
+        `;
+        tbody.appendChild(totalTr);
+      }
+
+      const barsBox = document.getElementById(`results-bars`);
+      if (barsBox) {
+        barsBox.innerHTML = ``;
+        rows.forEach((r, idx) => {
+          const pct = Math.round((r.score / r.max) * 100);
+          const row = document.createElement(`div`);
+          row.className = `bar-row`;
+          row.innerHTML = `
+            <span style="font-family:var(--font-label);font-size:var(--label-size);font-weight:700;">${r.title}</span>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill ${idx % 2 === 1 ? `alt` : ``}" style="width: ${pct}%;"></div>
+            </div>
+            <span style="font-family:var(--font-label);font-size:var(--label-size);font-weight:700;text-align:right;">${pct} %</span>
+          `;
+          barsBox.appendChild(row);
+        });
+      }
+
+      renderHistoryTable();
+    }
+
+    function saveCurrentAttemptToHistory() {
+      const s = computeScores();
+      const now = new Date();
+      const dateStr = now.toLocaleDateString(`fr-FR`, { day: `2-digit`, month: `2-digit`, year: `numeric` }) +
+        ` ` + now.toLocaleTimeString(`fr-FR`, { hour: `2-digit`, minute: `2-digit` });
+
+      if (!Array.isArray(appState.history)) appState.history = [];
+      appState.history.unshift({
+        playerName: appState.playerName,
+        dateLabel: dateStr,
+        score: `${s.total} / ${s.maxTotal}`,
+        note20: `${s.note20} / 20`,
+        rank: s.rank
+      });
+      if (appState.history.length > 20) appState.history = appState.history.slice(0, 20);
+
+      const toast = document.getElementById(`history-toast`);
+      if (toast) {
+        toast.innerHTML = `<div class="feedback-banner positive">Résultat de <strong>${escapeHtml(appState.playerName)}</strong> enregistré dans le journal de classe !</div>`;
+      }
+      renderHistoryTable();
+      persistState();
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById(`history-table-body`);
+      if (!tbody) return;
+      const list = Array.isArray(appState.history) ? appState.history : [];
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--on-surface-variant);">Aucune partie enregistrée pour l’instant. Clique sur « Enregistrer dans l’historique » ci-dessus pour sauvegarder ce score.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = ``;
+      list.forEach((entry) => {
+        const tr = document.createElement(`tr`);
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(entry.playerName)}</strong></td>
+          <td>${escapeHtml(entry.dateLabel)}</td>
+          <td>${escapeHtml(entry.score)}</td>
+          <td>${escapeHtml(entry.note20)}</td>
+          <td><span class="status-badge ok">${escapeHtml(entry.rank)}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportResultsCsv() {
+      const s = computeScores();
+      const lines = [
+        [`Prenom`, `Epreuve`, `Score`, `Maximum`, `Pourcentage`].join(`;`),
+        [appState.playerName, `1. QCM Detective du Vivant`, s.ex1Score, 8, Math.round((s.ex1Score / 8) * 100) + `%`].join(`;`),
+        [appState.playerName, `2. Associations & Textes a trous`, s.ex2Score, 10, Math.round((s.ex2Score / 10) * 100) + `%`].join(`;`),
+        [appState.playerName, `3. Groupes emboites`, s.ex3Score, 8, Math.round((s.ex3Score / 8) * 100) + `%`].join(`;`),
+        [appState.playerName, `4. Arbre phylogenetique & Criteres`, s.ex4Score, 8, Math.round((s.ex4Score / 8) * 100) + `%`].join(`;`),
+        [appState.playerName, `TOTAL`, s.total, s.maxTotal, s.pct + `%`].join(`;`)
+      ];
+      const csvContent = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `resultats-phylogenie-${appState.playerName.toLowerCase().replace(/[^a-z0-9]/g, `-`) || `joueur`}.csv`
+        });
+      }
+    }
+
+    function resetAllGame(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`btn-danger-armed`);
+        btn.textContent = `Cliquer à nouveau pour confirmer`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.classList.remove(`btn-danger-armed`);
+        btn.textContent = `Nouvelle partie / Réinitialiser`;
+      }
+      const savedHistory = Array.isArray(appState.history) ? appState.history : [];
+      appState = createInitialState();
+      appState.history = savedHistory;
+      selectedPairTraitId = null;
+      selectedEx2bWord = null;
+      selectedEx3Chip = null;
+      selectedEx4Chip = null;
+      const input = document.getElementById(`player-name-input`);
+      if (input) input.value = ``;
+      persistState();
+      goToView(`welcome`);
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    /* =========================================================================
+       INITIALISATION AU CHARGEMENT
+       ========================================================================= */
+    async function initApp() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(createInitialState(), saved);
+            if (!appState.ex1) appState.ex1 = { currentIndex: 0, answers: {} };
+            if (!appState.ex2) appState.ex2 = { pairs: {}, blanks: [null, null, null, null], checkedPairs: false, checkedBlanks: false };
+            if (!appState.ex3) appState.ex3 = { slots: {}, checked: false };
+            if (!appState.ex4) appState.ex4 = { treeSlots: {}, checkedTree: false, criteriaAnswers: {} };
+            if (!Array.isArray(appState.history)) appState.history = [];
+          }
+        } catch (err) {
+          // Fallback to fresh state
+        }
+      }
+
+      if (appState.started && appState.playerName && appState.activeView && appState.activeView !== `welcome`) {
+        goToView(appState.activeView);
+      } else {
+        goToView(`welcome`);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
